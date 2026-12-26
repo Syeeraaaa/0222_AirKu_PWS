@@ -1,28 +1,43 @@
 const fs = require('fs');
 const path = require('path');
-const mysql = require('mysql2/promise');
+const { Client } = require('pg');
 const config = require('../src/config/env');
 
-async function init() {
-  if (config.db.database !== 'airku') {
-    console.warn(`DB_NAME di .env adalah "${config.db.database}", tetapi schema.sql memakai "airku".`);
-  }
-
-  const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-
-  const conn = await mysql.createConnection({
+const koneksi = (database) =>
+  new Client({
     host: config.db.host,
     port: config.db.port,
     user: config.db.user,
     password: config.db.password,
-    multipleStatements: true,
+    database,
   });
 
+// Buat database kalau belum ada, lewat database bawaan "postgres"
+async function buatDatabase(nama) {
+  const client = koneksi('postgres');
+  await client.connect();
   try {
-    await conn.query(sql);
+    const { rowCount } = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [nama]);
+    if (rowCount === 0) {
+      await client.query(`CREATE DATABASE ${client.escapeIdentifier(nama)}`);
+      console.log(`Database "${nama}" berhasil dibuat.`);
+    }
+  } finally {
+    await client.end();
+  }
+}
+
+async function init() {
+  await buatDatabase(config.db.database);
+
+  const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+  const client = koneksi(config.db.database);
+  await client.connect();
+  try {
+    await client.query(sql);
     console.log('Skema database berhasil dibuat. Lanjutkan dengan: npm run seed');
   } finally {
-    await conn.end();
+    await client.end();
   }
 }
 

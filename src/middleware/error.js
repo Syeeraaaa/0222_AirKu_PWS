@@ -28,11 +28,10 @@ function errorHandler(err, req, res, next) {
   if (err.name === 'SequelizeValidationError') return gagal(res, 400, 'Data tidak valid');
 
   const kode = (err.original && err.original.code) || err.code;
-  if (kode === 'ER_DATA_TOO_LONG') return gagal(res, 400, 'Data yang dikirim terlalu panjang');
-  if (kode === 'ER_WARN_DATA_OUT_OF_RANGE' || kode === 'ER_DATA_OUT_OF_RANGE') {
-    return gagal(res, 400, 'Nilai angka terlalu besar');
-  }
-  if (kode === 'ER_ROW_IS_REFERENCED_2') return gagal(res, 400, 'Data masih dipakai oleh data lain');
+  // Kode error PostgreSQL
+  if (kode === '22001') return gagal(res, 400, 'Data yang dikirim terlalu panjang');
+  if (kode === '22003') return gagal(res, 400, 'Nilai angka terlalu besar');
+  if (kode === '23503' || kode === '23001') return gagal(res, 400, 'Data masih dipakai oleh data lain');
 
   console.error(`[${req.method} ${req.originalUrl}]`, err.message);
   return gagal(res, 500, 'Terjadi kesalahan pada server');

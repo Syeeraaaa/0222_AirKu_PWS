@@ -6,7 +6,8 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NO_HP_REGEX = /^[0-9]{10,15}$/;
 
 async function seed() {
-  const { nama, email, password, noHp } = config.admin;
+  const { nama, password, noHp } = config.admin;
+  const email = (config.admin.email || '').trim().toLowerCase(); // PostgreSQL membedakan huruf besar/kecil
 
   if (!email || !EMAIL_REGEX.test(email)) throw new Error('ADMIN_EMAIL kosong atau formatnya tidak valid');
   if (!password || password.length < 8) throw new Error('ADMIN_PASSWORD minimal 8 karakter');

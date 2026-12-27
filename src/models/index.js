@@ -5,6 +5,7 @@ const Produk = require('./Produk');
 const Alamat = require('./Alamat');
 const Pesanan = require('./Pesanan');
 const Langganan = require('./Langganan');
+const Foto = require('./Foto');
 
 // Satu user memiliki banyak alamat, pesanan, langganan, dan refresh token
 User.hasMany(Alamat, { foreignKey: 'user_id', as: 'alamat' });
@@ -24,4 +25,7 @@ Langganan.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 Langganan.belongsTo(Produk, { foreignKey: 'produk_id', as: 'produk' });
 Langganan.belongsTo(Alamat, { foreignKey: 'alamat_id', as: 'alamat' });
 
-module.exports = { sequelize, User, RefreshToken, Produk, Alamat, Pesanan, Langganan };
+// Foto: milik satu produk
+Foto.belongsTo(Produk, { foreignKey: 'produk_id', as: 'produk' });
+
+module.exports = { sequelize, User, RefreshToken, Produk, Alamat, Pesanan, Langganan, Foto };

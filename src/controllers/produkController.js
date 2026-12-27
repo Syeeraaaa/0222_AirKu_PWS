@@ -33,7 +33,7 @@ exports.getById = h.handle(async (req, res) => {
 
 // POST /produk (Admin)
 exports.create = h.handle(async (req, res) => {
-  const data = validasi.simpan(req.body);
+  const data = await validasi.simpan(req.body);
   const produk = await Produk.create({ deskripsi: null, foto: null, ...data, status: 'aktif' });
   h.kirim(res, 201, 'Produk berhasil ditambahkan', produk);
 });
@@ -43,7 +43,7 @@ exports.update = h.handle(async (req, res) => {
   const produk = await Produk.findByPk(h.ambilId(req));
   if (!produk) throw createError(404, 'Produk tidak ditemukan');
 
-  const data = validasi.simpan(req.body, true);
+  const data = await validasi.simpan(req.body, true);
   await produk.update(data);
   h.kirim(res, 200, 'Produk berhasil diperbarui', produk);
 });

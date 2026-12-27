@@ -78,8 +78,8 @@ function cekPilihan(errors, field, nilai, pilihan, pesanSalah, labelWajib = null
   if (!pilihan.includes(nilai)) errors[field] = pesanSalah;
 }
 
-function cekFoto(errors, field, nilai) {
-  if (!kosong(nilai) && !fotoAda(nilai)) errors[field] = 'Foto tidak ditemukan, silakan unggah ulang foto';
+async function cekFoto(errors, field, nilai) {
+  if (!kosong(nilai) && !(await fotoAda(nilai))) errors[field] = 'Foto tidak ditemukan, silakan unggah ulang foto';
 }
 
 function lemparJikaError(errors) {

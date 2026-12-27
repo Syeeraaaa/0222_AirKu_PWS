@@ -1,0 +1,2580 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AirKu API",
+    "version": "1.0.0",
+    "description": "REST API pemesanan antar galon untuk depot air isi ulang.\n\nCara uji: jalankan **POST /auth/login**, salin `access_token`, klik **Authorize**, tempel token (tanpa kata Bearer), lalu coba endpoint lain. Endpoint bertanda (Admin) memakai akun admin, yang bertanda (Pelanggan) memakai akun pelanggan."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Server aktif (localhost atau Vercel)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Autentikasi"
+    },
+    {
+      "name": "Produk"
+    },
+    {
+      "name": "Upload"
+    },
+    {
+      "name": "Alamat"
+    },
+    {
+      "name": "Langganan"
+    },
+    {
+      "name": "Pesanan"
+    },
+    {
+      "name": "Pelanggan"
+    },
+    {
+      "name": "Server"
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Daftar akun pelanggan",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Login admin atau pelanggan",
+        "description": "Salin access_token dari respons, lalu tempel di tombol **Authorize**. Access token berlaku 15 menit.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Token"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Minta access token baru",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshToken"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TokenBaru"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Logout",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshToken"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          }
+        }
+      }
+    },
+    "/produk": {
+      "get": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Daftar dan pencarian produk",
+        "description": "Pelanggan hanya melihat produk aktif dengan stok lebih dari 0.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Nama produk",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "jenis",
+            "in": "query",
+            "required": false,
+            "description": "Jenis produk",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Galon Isi Ulang",
+                "Galon Baru",
+                "Segel/Tutup"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Hanya berlaku untuk admin",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aktif",
+                "nonaktif"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Produk"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Tambah produk (Admin)",
+        "description": "Untuk memakai foto, tambahkan field `foto` berisi nama_file dari POST /upload.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdukInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Produk"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/produk/{id}": {
+      "get": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Detail produk",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Produk"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Ubah produk (Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdukUbah"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Produk"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Produk"
+        ],
+        "summary": "Hapus produk (Admin)",
+        "description": "Produk yang sudah dipakai pesanan atau langganan dinonaktifkan, bukan dihapus.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Dihapus"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/upload": {
+      "post": {
+        "tags": [
+          "Upload"
+        ],
+        "summary": "Unggah foto (Admin)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "foto": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPG atau PNG, maksimal 2 MB"
+                  }
+                },
+                "required": [
+                  "foto"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Upload"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/uploads/{nama}": {
+      "get": {
+        "tags": [
+          "Upload"
+        ],
+        "summary": "Lihat foto",
+        "security": [],
+        "parameters": [
+          {
+            "name": "nama",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nama_file dari POST /upload"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Isi foto",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/alamat": {
+      "get": {
+        "tags": [
+          "Alamat"
+        ],
+        "summary": "Daftar dan pencarian alamat",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Label atau alamat",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "description": "Saring per pelanggan, hanya admin",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Alamat"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Alamat"
+        ],
+        "summary": "Tambah alamat (Pelanggan)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlamatInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Alamat"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/alamat/{id}": {
+      "put": {
+        "tags": [
+          "Alamat"
+        ],
+        "summary": "Ubah alamat (Pelanggan)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlamatInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Alamat"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Alamat"
+        ],
+        "summary": "Hapus alamat (Pelanggan)",
+        "description": "Ditolak jika alamat masih dipakai pesanan atau langganan.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "example": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/langganan": {
+      "get": {
+        "tags": [
+          "Langganan"
+        ],
+        "summary": "Daftar dan pencarian langganan",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Nama produk",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Status langganan",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Aktif",
+                "Jeda",
+                "Berhenti"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Langganan"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Langganan"
+        ],
+        "summary": "Buat langganan (Pelanggan)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanggananInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Langganan"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/langganan/{id}": {
+      "put": {
+        "tags": [
+          "Langganan"
+        ],
+        "summary": "Ubah langganan (Pelanggan)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanggananUbah"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Langganan"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Langganan"
+        ],
+        "summary": "Hapus langganan (Pelanggan)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "example": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/pesanan": {
+      "get": {
+        "tags": [
+          "Pesanan"
+        ],
+        "summary": "Daftar dan pencarian pesanan",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Nama pelanggan atau produk",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Status pesanan",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Menunggu",
+                "Diproses",
+                "Diantar",
+                "Selesai",
+                "Dibatalkan"
+              ]
+            }
+          },
+          {
+            "name": "tanggal",
+            "in": "query",
+            "required": false,
+            "description": "YYYY-MM-DD",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Pesanan"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pesanan"
+        ],
+        "summary": "Buat pesanan (Pelanggan)",
+        "description": "Isi pesanan biasa, atau hanya `langganan_id` untuk Pesan Sekarang dari langganan yang jatuh tempo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PesananInput"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PesanSekarang"
+                  }
+                ]
+              },
+              "examples": {
+                "Pesanan biasa": {
+                  "value": {
+                    "produk_id": 1,
+                    "jumlah": 2,
+                    "alamat_id": 1,
+                    "catatan": "Antar sore"
+                  }
+                },
+                "Pesan Sekarang": {
+                  "value": {
+                    "langganan_id": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pesanan"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/pesanan/{id}": {
+      "get": {
+        "tags": [
+          "Pesanan"
+        ],
+        "summary": "Detail pesanan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pesanan"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pesanan"
+        ],
+        "summary": "Hapus pesanan (Admin)",
+        "description": "Hanya untuk status Menunggu atau Dibatalkan.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "example": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/pesanan/{id}/status": {
+      "patch": {
+        "tags": [
+          "Pesanan"
+        ],
+        "summary": "Ubah status pesanan",
+        "description": "Admin: maju satu tahap (Menunggu, Diproses, Diantar, Selesai). Pelanggan: hanya Dibatalkan saat status masih Menunggu.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusPesanan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pesanan"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/pelanggan": {
+      "get": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Daftar dan pencarian pelanggan (Admin)",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Nama atau no. HP",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Status akun",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aktif",
+                "nonaktif"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Tambah pelanggan (Admin)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/pelanggan/{id}": {
+      "get": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Detail pelanggan, alamat, dan pesanannya (Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/User"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "alamat": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Alamat"
+                              }
+                            },
+                            "pesanan": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Pesanan"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Ubah pelanggan (Admin atau diri sendiri)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PelangganUbah"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Hapus pelanggan (Admin)",
+        "description": "Pelanggan yang sudah punya pesanan dinonaktifkan, bukan dihapus.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Dihapus"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "Cek server dan database",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "database": {
+                          "type": "string",
+                          "example": "terhubung"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Input tidak valid",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Belum login, token salah, atau token kedaluwarsa",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "Tidak memiliki akses",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Data tidak ditemukan",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "example": "Data tidak valid"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Pesan per field, hanya ada jika input salah"
+          }
+        }
+      },
+      "Register": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Budi"
+          },
+          "email": {
+            "type": "string",
+            "example": "budi@example.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "example": "rahasia123",
+            "minLength": 8
+          },
+          "no_hp": {
+            "type": "string",
+            "example": "081234567891",
+            "pattern": "^[0-9]{10,15}$"
+          }
+        },
+        "required": [
+          "nama",
+          "email",
+          "password",
+          "no_hp"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@airku.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "admin12345"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "RefreshToken": {
+        "type": "object",
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "example": "tempel refresh_token dari login"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 2
+          },
+          "nama": {
+            "type": "string",
+            "example": "Budi"
+          },
+          "email": {
+            "type": "string",
+            "example": "budi@example.com"
+          },
+          "no_hp": {
+            "type": "string",
+            "example": "081234567891"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "pelanggan",
+              "admin"
+            ],
+            "example": "pelanggan"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "aktif",
+              "nonaktif"
+            ],
+            "example": "aktif"
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-12-27 08:30:00"
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "TokenBaru": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "ProdukInput": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Galon AirKu 19L"
+          },
+          "jenis": {
+            "type": "string",
+            "enum": [
+              "Galon Isi Ulang",
+              "Galon Baru",
+              "Segel/Tutup"
+            ],
+            "example": "Galon Isi Ulang"
+          },
+          "deskripsi": {
+            "type": "string",
+            "example": "Isi ulang air mineral",
+            "nullable": true
+          },
+          "harga": {
+            "type": "integer",
+            "example": 6000,
+            "minimum": 0
+          },
+          "stok": {
+            "type": "integer",
+            "example": 50,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "nama",
+          "jenis",
+          "harga",
+          "stok"
+        ]
+      },
+      "ProdukUbah": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Galon AirKu 19L"
+          },
+          "jenis": {
+            "type": "string",
+            "enum": [
+              "Galon Isi Ulang",
+              "Galon Baru",
+              "Segel/Tutup"
+            ],
+            "example": "Galon Isi Ulang"
+          },
+          "deskripsi": {
+            "type": "string",
+            "example": "Isi ulang air mineral",
+            "nullable": true
+          },
+          "harga": {
+            "type": "integer",
+            "example": 6500,
+            "minimum": 0
+          },
+          "stok": {
+            "type": "integer",
+            "example": 40,
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "aktif",
+              "nonaktif"
+            ],
+            "example": "aktif"
+          }
+        },
+        "required": [
+          "nama",
+          "jenis",
+          "harga",
+          "stok"
+        ]
+      },
+      "Produk": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "Galon AirKu 19L"
+          },
+          "jenis": {
+            "type": "string",
+            "enum": [
+              "Galon Isi Ulang",
+              "Galon Baru",
+              "Segel/Tutup"
+            ],
+            "example": "Galon Isi Ulang"
+          },
+          "deskripsi": {
+            "type": "string",
+            "nullable": true
+          },
+          "harga": {
+            "type": "integer",
+            "example": 6000
+          },
+          "stok": {
+            "type": "integer",
+            "example": 50
+          },
+          "foto": {
+            "type": "string",
+            "description": "nama_file dari POST /upload",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "aktif",
+              "nonaktif"
+            ],
+            "example": "aktif"
+          }
+        }
+      },
+      "Upload": {
+        "type": "object",
+        "properties": {
+          "nama_file": {
+            "type": "string",
+            "example": "1798283320380-6ba6f7fcf703.png"
+          },
+          "url": {
+            "type": "string",
+            "example": "/uploads/1798283320380-6ba6f7fcf703.png"
+          }
+        }
+      },
+      "AlamatInput": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Rumah"
+          },
+          "alamat_lengkap": {
+            "type": "string",
+            "example": "Jl. Mawar No. 1, Yogyakarta"
+          },
+          "catatan": {
+            "type": "string",
+            "example": "Pagar hijau",
+            "nullable": true
+          },
+          "is_utama": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "label",
+          "alamat_lengkap"
+        ]
+      },
+      "Alamat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 2
+          },
+          "label": {
+            "type": "string",
+            "example": "Rumah"
+          },
+          "alamat_lengkap": {
+            "type": "string",
+            "example": "Jl. Mawar No. 1, Yogyakarta"
+          },
+          "catatan": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_utama": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "LanggananInput": {
+        "type": "object",
+        "properties": {
+          "produk_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "alamat_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "jumlah": {
+            "type": "integer",
+            "example": 2,
+            "minimum": 1
+          },
+          "frekuensi": {
+            "type": "string",
+            "enum": [
+              "harian",
+              "mingguan"
+            ],
+            "example": "harian"
+          },
+          "hari": {
+            "type": "string",
+            "enum": [
+              "Senin",
+              "Selasa",
+              "Rabu",
+              "Kamis",
+              "Jumat",
+              "Sabtu",
+              "Minggu"
+            ],
+            "example": "Senin",
+            "description": "Wajib jika frekuensi mingguan"
+          },
+          "tanggal_mulai": {
+            "type": "string",
+            "example": "2026-12-27",
+            "format": "date"
+          }
+        },
+        "required": [
+          "produk_id",
+          "alamat_id",
+          "jumlah",
+          "frekuensi",
+          "tanggal_mulai"
+        ],
+        "example": {
+          "produk_id": 1,
+          "alamat_id": 1,
+          "jumlah": 2,
+          "frekuensi": "harian",
+          "tanggal_mulai": "2026-12-27"
+        }
+      },
+      "LanggananUbah": {
+        "type": "object",
+        "properties": {
+          "jumlah": {
+            "type": "integer",
+            "example": 3,
+            "minimum": 1
+          },
+          "frekuensi": {
+            "type": "string",
+            "enum": [
+              "harian",
+              "mingguan"
+            ],
+            "example": "mingguan"
+          },
+          "hari": {
+            "type": "string",
+            "enum": [
+              "Senin",
+              "Selasa",
+              "Rabu",
+              "Kamis",
+              "Jumat",
+              "Sabtu",
+              "Minggu"
+            ],
+            "example": "Senin"
+          },
+          "tanggal_mulai": {
+            "type": "string",
+            "example": "2026-12-27",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Aktif",
+              "Jeda",
+              "Berhenti"
+            ],
+            "example": "Aktif"
+          }
+        },
+        "example": {
+          "jumlah": 3,
+          "frekuensi": "mingguan",
+          "hari": "Senin",
+          "status": "Aktif"
+        }
+      },
+      "Langganan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 2
+          },
+          "produk_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "alamat_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "jumlah": {
+            "type": "integer",
+            "example": 2
+          },
+          "frekuensi": {
+            "type": "string",
+            "enum": [
+              "harian",
+              "mingguan"
+            ],
+            "example": "harian"
+          },
+          "hari": {
+            "type": "string",
+            "nullable": true
+          },
+          "tanggal_mulai": {
+            "type": "string",
+            "example": "2026-12-27"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Aktif",
+              "Jeda",
+              "Berhenti"
+            ],
+            "example": "Aktif"
+          },
+          "terakhir_dipesan": {
+            "type": "string",
+            "nullable": true
+          },
+          "jatuh_tempo": {
+            "type": "boolean",
+            "example": true
+          },
+          "sudah_dipesan_hari_ini": {
+            "type": "boolean",
+            "example": false
+          },
+          "bisa_pesan": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "PesananInput": {
+        "type": "object",
+        "properties": {
+          "produk_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "jumlah": {
+            "type": "integer",
+            "example": 2,
+            "minimum": 1
+          },
+          "alamat_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "catatan": {
+            "type": "string",
+            "example": "Antar sore",
+            "nullable": true
+          }
+        },
+        "required": [
+          "produk_id",
+          "jumlah",
+          "alamat_id"
+        ]
+      },
+      "PesanSekarang": {
+        "type": "object",
+        "properties": {
+          "langganan_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "catatan": {
+            "type": "string",
+            "example": "Seperti biasa",
+            "nullable": true
+          }
+        },
+        "required": [
+          "langganan_id"
+        ]
+      },
+      "StatusPesanan": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "Diproses",
+              "Diantar",
+              "Selesai",
+              "Dibatalkan"
+            ],
+            "example": "Diproses"
+          },
+          "foto_bukti": {
+            "type": "string",
+            "description": "Opsional, hanya saat status Selesai. Isi nama_file dari POST /upload",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "example": {
+          "status": "Diproses"
+        }
+      },
+      "Pesanan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 2
+          },
+          "produk_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "alamat_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "jumlah": {
+            "type": "integer",
+            "example": 2
+          },
+          "total_harga": {
+            "type": "integer",
+            "example": 12000
+          },
+          "catatan": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Menunggu",
+              "Diproses",
+              "Diantar",
+              "Selesai",
+              "Dibatalkan"
+            ],
+            "example": "Menunggu"
+          },
+          "foto_bukti": {
+            "type": "string",
+            "nullable": true
+          },
+          "tanggal_pesan": {
+            "type": "string",
+            "example": "2026-12-27 08:30:00"
+          },
+          "riwayat_status": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "example": "Menunggu"
+                },
+                "selesai": {
+                  "type": "boolean",
+                  "example": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "PelangganUbah": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Budi Santoso"
+          },
+          "no_hp": {
+            "type": "string",
+            "example": "081234567891"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "description": "Opsional"
+          },
+          "email": {
+            "type": "string",
+            "description": "Hanya admin"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "aktif",
+              "nonaktif"
+            ],
+            "example": "aktif",
+            "description": "Hanya admin"
+          }
+        },
+        "required": [
+          "nama",
+          "no_hp"
+        ],
+        "example": {
+          "nama": "Budi Santoso",
+          "no_hp": "081234567891"
+        }
+      },
+      "Dihapus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "dihapus": {
+            "type": "boolean",
+            "example": true
+          },
+          "status": {
+            "type": "string",
+            "example": "nonaktif",
+            "description": "Ada jika data dinonaktifkan, bukan dihapus"
+          }
+        }
+      }
+    }
+  }
+}

@@ -13,7 +13,8 @@ const sequelize = new Sequelize(config.db.database, config.db.user, config.db.pa
   dialectModule: pg,
   timezone: '+07:00', // WIB
   logging: false,
-  pool: { max: 10, min: 0, acquire: 30000, idle: 10000 },
+  dialectOptions: config.db.ssl ? { ssl: config.db.ssl } : {},
+  pool: { max: process.env.VERCEL ? 3 : 10, min: 0, acquire: 30000, idle: 10000 },
 });
 
 module.exports = sequelize;

@@ -4,6 +4,7 @@
 -- pada database airku. PERHATIAN: semua tabel lama dihapus lalu dibuat ulang.
 -- =====================================================================
 
+DROP TABLE IF EXISTS foto;
 DROP TABLE IF EXISTS refresh_token;
 DROP TABLE IF EXISTS langganan;
 DROP TABLE IF EXISTS pesanan;
@@ -44,7 +45,7 @@ CREATE TABLE "user" (
   no_hp         VARCHAR(15)  NOT NULL,
   role          enum_user_role   NOT NULL DEFAULT 'pelanggan',
   status        enum_user_status NOT NULL DEFAULT 'aktif',
-  created_at    TIMESTAMP(0) NOT NULL DEFAULT LOCALTIMESTAMP,
+  created_at    TIMESTAMP(0) NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Jakarta'),
   CONSTRAINT uq_user_email UNIQUE (email)
 );
 
@@ -94,7 +95,7 @@ CREATE TABLE pesanan (
   catatan       VARCHAR(255) NULL,
   status        enum_pesanan_status NOT NULL DEFAULT 'Menunggu',
   foto_bukti    VARCHAR(255) NULL,
-  tanggal_pesan TIMESTAMP(0) NOT NULL DEFAULT LOCALTIMESTAMP,
+  tanggal_pesan TIMESTAMP(0) NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Jakarta'),
   CONSTRAINT chk_pesanan_jumlah CHECK (jumlah >= 1),
   CONSTRAINT chk_pesanan_total CHECK (total_harga >= 0),
   CONSTRAINT fk_pesanan_user FOREIGN KEY (user_id)
@@ -144,4 +145,15 @@ CREATE TABLE refresh_token (
   CONSTRAINT uq_refresh_token UNIQUE (token),
   CONSTRAINT fk_refresh_user FOREIGN KEY (user_id)
     REFERENCES "user" (id) ON DELETE CASCADE
+);
+
+-- ---------------------------------------------------------------------
+-- foto: isi foto produk dan foto bukti pengantaran
+-- Disimpan di database karena Vercel tidak bisa menyimpan file.
+-- produk.foto dan pesanan.foto_bukti berisi nama dari tabel ini.
+-- ---------------------------------------------------------------------
+CREATE TABLE foto (
+  nama VARCHAR(255) PRIMARY KEY,
+  tipe VARCHAR(20)  NOT NULL,
+  data BYTEA        NOT NULL
 );

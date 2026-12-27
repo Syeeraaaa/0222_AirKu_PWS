@@ -1,3 +1,13 @@
+# AirKu API
+
+REST API untuk aplikasi pemesanan antar galon pada depot air isi ulang, dibangun dengan Express.js, Sequelize, dan PostgreSQL.
+
+## Link Project
+
+- **Dokumentasi API (Swagger UI):** https://0222-air-ku-pws-3crl.vercel.app/api-docs
+- **Cek status server dan database:** https://0222-air-ku-pws-3crl.vercel.app/health
+- **Dokumen OpenAPI (JSON):** https://0222-air-ku-pws-3crl.vercel.app/openapi.json
+- **Repository GitHub:** https://github.com/Syeeraaaa/0222_AirKu_PWS
 ## Progress Mingguan
 
 ### Minggu 15 (26 Desember - 27 Desember 2026)
@@ -36,3 +46,18 @@
 - **Modul API Langganan** (`/langganan`) (`ef1d402`): Mengimplementasikan langganan harian/mingguan dengan status `Aktif` / `Jeda` / `Berhenti` dan penanda jatuh tempo untuk tombol "Pesan Sekarang".
 
 - **Routing & Entry Point Server** (`d0bd6a7`, `f046458`): Menambahkan `routes/index.js` untuk seluruh endpoint dengan middleware `authenticate` dan `authorize`, serta `src/index.js` sebagai entry point server.
+
+
+### Minggu 16 (28 Desember 2026)
+
+- **Dokumentasi API dengan Swagger** (`fea234c`, `8a7ae32`): Menambahkan `docs/openapi.json` (OpenAPI 3.0.3) yang mendokumentasikan 30 endpoint dan `docs/swagger.js` untuk menampilkan Swagger UI di `/api-docs`, lengkap dengan autentikasi JWT melalui tombol Authorize.
+
+- **Koneksi Database Online** (`fe186e0`, `4980928`, `0385a15`, `38b0b6a`, `30f5f3c`): Menambahkan dukungan `POSTGRES_URL` / `DATABASE_URL` dengan SSL agar aplikasi dapat terhubung ke PostgreSQL di Neon, tanpa mengubah konfigurasi database lokal.
+
+- **Penyimpanan Foto ke Database** (`c0e17c1`, `6d73ef6`, `5f2e850`, `08b9abb`, `cfad2eb`, `0d86f2f`): Menambahkan tabel dan model `foto`, serta mengubah upload dari folder `uploads` ke database karena Vercel tidak mendukung penyimpanan file permanen. Foto ditampilkan melalui `GET /uploads/:nama`.
+
+- **Validasi Foto Asinkron** (`fcb0e3c`, `d4a8af0`, `2e71837`, `93cad87`, `59f0c4e`): Menyesuaikan validasi dan controller produk serta pesanan agar keberadaan foto diperiksa langsung ke database.
+
+- **Penyesuaian Zona Waktu WIB** (`f643421`, `c0e17c1`): Menghitung jatuh tempo langganan dan waktu pembuatan data menggunakan WIB, karena server Vercel memakai waktu UTC.
+
+- **Deployment ke Vercel** (`05285cf`): Mengekspor aplikasi Express dari `src/index.js` agar dapat dijalankan di Vercel dan menghubungkannya dengan database Neon. API dapat diakses di https://0222-air-ku-pws-3crl.vercel.app/api-docs.

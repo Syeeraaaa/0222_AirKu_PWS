@@ -10,6 +10,7 @@ const koneksi = (database) =>
     user: config.db.user,
     password: config.db.password,
     database,
+    ssl: config.db.ssl,
   });
 
 // Buat database kalau belum ada, lewat database bawaan "postgres"
@@ -28,7 +29,8 @@ async function buatDatabase(nama) {
 }
 
 async function init() {
-  await buatDatabase(config.db.database);
+  // Database online (Neon, Supabase, dll.) sudah dibuat oleh penyedianya
+  if (!config.db.online) await buatDatabase(config.db.database);
 
   const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   const client = koneksi(config.db.database);

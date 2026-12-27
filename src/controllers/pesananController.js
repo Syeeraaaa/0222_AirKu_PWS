@@ -149,7 +149,7 @@ exports.create = h.handle(async (req, res) => {
 // Pelanggan: hanya { "status": "Dibatalkan" } untuk pesanannya yang masih Menunggu.
 exports.updateStatus = h.handle(async (req, res) => {
   const id = h.ambilId(req);
-  const { status, foto_bukti: fotoBukti } = validasi.updateStatus(req.body);
+  const { status, foto_bukti: fotoBukti } = await validasi.updateStatus(req.body);
 
   await sequelize.transaction(async (t) => {
     const pesanan = await kunciPesanan(id, t);

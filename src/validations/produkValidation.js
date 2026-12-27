@@ -12,14 +12,14 @@ exports.list = (query) => {
 };
 
 // POST /produk (ubah = false) dan PUT /produk/:id (ubah = true)
-exports.simpan = (body, ubah = false) => {
+exports.simpan = async (body, ubah = false) => {
   const errors = {};
   h.cekWajib(errors, 'nama', h.teks(body.nama), 'Nama produk');
   h.cekPilihan(errors, 'jenis', h.teks(body.jenis), JENIS, `Jenis produk harus salah satu dari: ${JENIS.join(', ')}`, 'Jenis produk');
   if (!h.kosong(body.deskripsi) && typeof body.deskripsi !== 'string') errors.deskripsi = 'Deskripsi harus berupa teks';
   h.cekAngka(errors, 'harga', body.harga, 'Harga', 0, 'Harga harus berupa angka bulat dan tidak boleh negatif');
   h.cekAngka(errors, 'stok', body.stok, 'Stok', 0, 'Stok harus berupa angka bulat dan tidak boleh negatif');
-  h.cekFoto(errors, 'foto', body.foto);
+  await h.cekFoto(errors, 'foto', body.foto);
   if (ubah) h.cekPilihan(errors, 'status', body.status, STATUS, 'Status produk harus aktif atau nonaktif');
   h.lemparJikaError(errors);
 

@@ -6,19 +6,19 @@ const h = require('../utils/helper');
 
 const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-// Tanggal hari ini dalam format YYYY-MM-DD (sesuai jam laptop/server)
-function hariIni() {
-  const d = new Date();
-  const dua = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`;
-}
+// Waktu sekarang di WIB (UTC+7). Server Vercel memakai jam UTC, jadi digeser 7 jam
+// lalu dibaca dengan fungsi UTC.
+const sekarangWib = () => new Date(Date.now() + 7 * 60 * 60 * 1000);
+
+// Tanggal hari ini (WIB) dalam format YYYY-MM-DD
+const hariIni = () => sekarangWib().toISOString().slice(0, 10);
 
 // Jatuh tempo hari ini (REQ-LGN-05):
 // status Aktif, tanggal mulai sudah lewat, dan (harian, atau mingguan dengan hari = hari ini)
 // bisa_pesan: jatuh tempo dan belum dipesan hari ini (tombol Pesan Sekarang tampil)
 function hitungJatuhTempo(langganan) {
   const tanggal = hariIni();
-  const namaHariIni = NAMA_HARI[new Date().getDay()];
+  const namaHariIni = NAMA_HARI[sekarangWib().getUTCDay()];
   const jatuhTempo =
     langganan.status === 'Aktif' &&
     langganan.tanggal_mulai <= tanggal &&

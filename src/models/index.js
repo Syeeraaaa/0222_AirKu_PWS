@@ -25,7 +25,5 @@ Langganan.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 Langganan.belongsTo(Produk, { foreignKey: 'produk_id', as: 'produk' });
 Langganan.belongsTo(Alamat, { foreignKey: 'alamat_id', as: 'alamat' });
 
-// Foto: milik satu produk
-Foto.belongsTo(Produk, { foreignKey: 'produk_id', as: 'produk' });
 
 module.exports = { sequelize, User, RefreshToken, Produk, Alamat, Pesanan, Langganan, Foto };

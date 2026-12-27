@@ -37,10 +37,10 @@ exports.create = (body) => {
 };
 
 // PATCH /pesanan/:id/status. foto_bukti opsional.
-exports.updateStatus = (body) => {
+exports.updateStatus = async (body) => {
   const errors = {};
   h.cekPilihan(errors, 'status', body.status, STATUS, 'Status pesanan tidak valid', 'Status');
-  h.cekFoto(errors, 'foto_bukti', body.foto_bukti);
+  await h.cekFoto(errors, 'foto_bukti', body.foto_bukti);
   h.lemparJikaError(errors);
   return { status: body.status, foto_bukti: body.foto_bukti || null };
 };

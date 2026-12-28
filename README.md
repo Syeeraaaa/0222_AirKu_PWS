@@ -8,6 +8,68 @@ REST API untuk aplikasi pemesanan antar galon pada depot air isi ulang, dibangun
 - **Cek status server dan database:** https://0222-air-ku-pws-3crl.vercel.app/health
 - **Dokumen OpenAPI (JSON):** https://0222-air-ku-pws-3crl.vercel.app/openapi.json
 - **Repository GitHub:** https://github.com/Syeeraaaa/0222_AirKu_PWS
+- **ERD:** https://docs.google.com/document/d/1hkphYb-y4sLeiirJNniEMVjnDfNwBAiHGWrGqCsDlZA/edit?usp=sharing
+- **Use Case Diagram:** https://docs.google.com/document/d/1hkphYb-y4sLeiirJNniEMVjnDfNwBAiHGWrGqCsDlZA/edit?usp=sharing
+
+## Fitur
+
+- **Autentikasi:** register, login, refresh token, dan logout menggunakan JWT. Password disimpan dalam bentuk hash bcrypt.
+- **Hak akses 2 role:** admin dan pelanggan.
+- **Produk:** tambah, lihat, ubah, hapus, dan cari produk, lengkap dengan foto.
+- **Alamat:** pelanggan mengelola alamat pengantaran dengan satu alamat utama.
+- **Pesanan:** stok berkurang otomatis, status `Menunggu → Diproses → Diantar → Selesai`, dan pembatalan yang mengembalikan stok.
+- **Langganan:** jadwal pesanan rutin harian atau mingguan.
+- **Pelanggan:** admin mengelola data pelanggan, dan pelanggan mengubah profilnya sendiri.
+
+## Hak Akses
+
+| Fitur | Admin | Pelanggan |
+|---|---|---|
+| Produk | Kelola semua | Lihat yang aktif dan tersedia |
+| Upload foto | Ya | Tidak |
+| Alamat | Lihat semua | Kelola milik sendiri |
+| Langganan | Lihat semua | Kelola milik sendiri |
+| Pesanan | Lihat semua, ubah status, hapus | Buat, lihat, dan batalkan milik sendiri |
+| Pelanggan | Kelola semua | Ubah profil sendiri |
+
+## Teknologi
+
+Node.js, Express.js, PostgreSQL (Neon), Sequelize, JWT, bcrypt, Multer, Swagger UI, dan Vercel.
+
+## Cara Menggunakan API
+
+1. Buka [Swagger UI](https://0222-air-ku-pws-3crl.vercel.app/api-docs).
+2. Daftar melalui `POST /auth/register`, lalu login melalui `POST /auth/login`.
+3. Salin `access_token` dari respons login.
+4. Klik **Authorize**, lalu tempel token tanpa kata `Bearer`.
+5. Pilih endpoint, klik **Try it out**, lalu **Execute**.
+
+Access token berlaku 15 menit. Gunakan `POST /auth/refresh` untuk mendapatkan token baru.
+
+Contoh respons:
+
+```json
+{
+  "success": true,
+  "message": "Login berhasil",
+  "data": {}
+}
+```
+
+## Menjalankan di Lokal
+
+1. Clone repository dan jalankan `npm install`.
+2. Salin `.env.example` menjadi `.env`, lalu isi password PostgreSQL dan `JWT_ACCESS_SECRET`.
+3. Buat tabel dan akun admin (perintah `db:init` menghapus data lama):
+
+```bash
+npm run db:init
+npm run seed
+```
+
+4. Jalankan `npm run dev`, lalu buka `http://localhost:3000/api-docs`.
+
+
 ## Progress Mingguan
 
 ### Minggu 15 (26 Desember - 27 Desember 2026)
